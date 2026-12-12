@@ -275,16 +275,12 @@ input[type=range].dark::-moz-range-track{background:#2a2a2e}
 .fxg span{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
 .fxg small{font-size:12px;color:var(--mute)}
 .fxg::after{content:"";flex:1;height:1px;background:var(--line)}
-.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
-.fx button{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 6px 10px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;font-size:13px;font-weight:600;transition:transform .18s,box-shadow .18s,border-color .18s}
-.fx .pv{align-self:stretch;height:56px;border-radius:11px;position:relative;overflow:hidden;background-size:200% 100%}
-.fx .pv.mv{animation:pv 7s linear infinite}
-.fx .pv svg{position:absolute;left:8px;bottom:7px;width:18px;height:18px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
-.fx button>span{padding:0 5px;line-height:1.25}
-.fx button:hover{transform:translateY(-2px);box-shadow:0 12px 22px -16px rgba(160,70,10,.6)}
-.fx button.on{border-color:var(--or);box-shadow:0 0 0 3px #ff6a0a22}
-.fx button.on::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 2px 6px rgba(160,70,10,.5)}
-@keyframes pv{to{background-position:-200% 0}}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fx button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:500;text-align:left;min-height:46px;background:#fff;transition:border-color .15s,background .15s}
+.fx button svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.fx button:hover{border-color:#ffc49a}
+.fx button.on{background:var(--wash);border-color:var(--or);color:var(--or);font-weight:600}
+.fx button.on svg{color:var(--or)}
 .sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .sw i,.sw button{aspect-ratio:1;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;position:relative;padding:0}
 .sw i.on{box-shadow:0 0 0 2px var(--or)}
@@ -486,10 +482,9 @@ input[type=range].dark::-moz-range-track{background:#2a2a2e}
         <label class="tg">Mac mode <input type="checkbox" id="sMac"></label><br>
         <label class="tg">Swap Ctrl / Caps <input type="checkbox" id="sSwap"></label>
       </div>
-      <div class="sub"><h3>Cloud sync</h3>
-        <label style="font-size:13px;color:var(--mute)">Sync key<input type="password" id="sKey" placeholder="Paste your SYNC_KEY"></label>
-        <div class="row" style="margin-top:10px"><button class="pill sm" id="sSave">Save & sync</button><button class="pill ghost sm" id="sPull">Pull from cloud</button></div>
-        <p class="note" id="sInfo">Profiles save as JSON files in your GitHub repo.</p>
+      <div class="sub"><h3><span style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--or)"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg>Cloud</span><span class="sync" id="sState">On</span></h3>
+        <label class="tg">Cloud sync <input type="checkbox" id="sCloud"></label>
+        <p class="note">On: every change saves to your GitHub and loads on any computer. Off: profiles stay in this browser only.</p>
       </div>
       <div class="sub"><h3>Config file</h3><div class="row"><button class="pill ghost sm" id="cExp">Export profile</button><label class="pill ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Import<input type="file" id="cImp" accept=".json" hidden></label></div><p class="note">Share a profile as one .json file.</p></div>
       <div class="sub need"><h3>Firmware</h3><div class="fw"><div><small>Current version</small><b id="fwV">v1.19</b></div><span class="sync ok" id="fwS">Up to date</span></div><div id="fwBox"></div><button class="pill ghost sm" id="fwChk" style="margin-top:12px">Check for updates</button></div>
@@ -517,13 +512,14 @@ if(DB.key===undefined||DB.key==='')DB.key=DEFAULT_KEY;
 if(!DB.profiles.find(p=>p.name==='Default'))DB.profiles.unshift(blank('Default'));
 const P=()=>DB.profiles.find(p=>p.name===DB.cur)||DB.profiles[0];
 let syncT;
-function save(sync=true){P().updated=Date.now();try{localStorage.setItem('rev71-driver',JSON.stringify(DB))}catch(e){}if(sync&&DB.key&&P().name!=='Default'){clearTimeout(syncT);setSync('Saving…');syncT=setTimeout(()=>cloudPut(P()),1200)}}
+const cloudOn=()=>DB.cloud!==false&&!!DB.key;
+function save(sync=true){P().updated=Date.now();try{localStorage.setItem('rev71-driver',JSON.stringify(DB))}catch(e){}if(sync&&cloudOn()&&P().name!=='Default'){clearTimeout(syncT);setSync('Saving…');syncT=setTimeout(()=>cloudPut(P()),1200)}}
 function setSync(t,c=''){const s=$('#sync');s.textContent=t==='Offline'?'Cloud off':t;s.className='sync '+c;s.title=t==='Offline'?'Cloud sync is not reachable. Check the Vercel setup.':''}
 const API='/api/profiles';
 async function api(path,opt={}){const r=await fetch(API+path,{...opt,headers:{'content-type':'application/json','x-sync-key':DB.key||'',...(opt.headers||{})}});if(!r.ok)throw Error((await r.text()).slice(0,120)||r.status);return r.json()}
 async function cloudPut(p){try{await api('?name='+encodeURIComponent(p.name),{method:'PUT',body:JSON.stringify(p)});setSync('Synced','ok')}catch(e){setSync('Offline','err')}}
 async function cloudPull(){
-  if(!DB.key){setSync('Local');return}
+  if(!cloudOn()){setSync('Local');return}
   try{setSync('Syncing…');const {names}=await api('');
     for(const n of names){if(n==='Default')continue;const p=await api('?name='+encodeURIComponent(n));const i=DB.profiles.findIndex(x=>x.name===n);if(i<0)DB.profiles.push(p);else if((p.updated||0)>(DB.profiles[i].updated||0))DB.profiles[i]=p}
     try{localStorage.setItem('rev71-driver',JSON.stringify(DB))}catch(e){}renderProfiles();setSync('Synced','ok')}
@@ -547,10 +543,10 @@ $('#pl').onclick=e=>{e.stopPropagation();
   const b=e.target.closest('[data-n]');if(!b)return;menuFor=null;DB.cur=b.dataset.n;save(false);renderAll();applyAll()};
 document.addEventListener('click',e=>{if(menuFor&&!e.target.closest('#pl')){menuFor=null;renderProfiles()}});
 function profAction(a,n){const p=DB.profiles.find(x=>x.name===n);if(!p)return renderProfiles();
-  if(a==='ren')nameDialog('Rename profile',n,v=>{if(DB.profiles.find(x=>x.name===v))return toast('Name taken');p.name=v;if(DB.cur===n)DB.cur=v;save();renderProfiles();if(DB.key)api('?name='+encodeURIComponent(n),{method:'DELETE'}).catch(()=>{})});
+  if(a==='ren')nameDialog('Rename profile',n,v=>{if(DB.profiles.find(x=>x.name===v))return toast('Name taken');p.name=v;if(DB.cur===n)DB.cur=v;save();renderProfiles();if(cloudOn())api('?name='+encodeURIComponent(n),{method:'DELETE'}).catch(()=>{})});
   if(a==='dup')nameDialog('Duplicate as',n+' copy',v=>{v=uniq(v);const c=JSON.parse(JSON.stringify(p));c.name=v;DB.profiles.push(c);DB.cur=v;save();renderAll()});
   if(a==='exp')download(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),n.replace(/\W+/g,'_')+'.json');
-  if(a==='del')confirmDialog(`Delete “${n}”?`,'This also removes it from the cloud.',()=>{DB.profiles=DB.profiles.filter(x=>x.name!==n);if(DB.cur===n)DB.cur='Default';save(false);renderAll();applyAll();if(DB.key)api('?name='+encodeURIComponent(n),{method:'DELETE'}).catch(()=>{});toast('Deleted '+n)});
+  if(a==='del')confirmDialog(`Delete “${n}”?`,'This also removes it from the cloud.',()=>{DB.profiles=DB.profiles.filter(x=>x.name!==n);if(DB.cur===n)DB.cur='Default';save(false);renderAll();applyAll();if(cloudOn())api('?name='+encodeURIComponent(n),{method:'DELETE'}).catch(()=>{});toast('Deleted '+n)});
   renderProfiles()}
 function confirmDialog(title,body,cb){let d=$('#dlg');if(!d){d=document.createElement('div');d.id='dlg';d.style.cssText='position:fixed;inset:0;background:rgba(28,20,14,.35);display:grid;place-items:center;z-index:60';document.body.appendChild(d)}
   d.innerHTML=`<div class="card" style="padding:20px;width:min(92vw,360px)"><h3 style="margin:0 0 6px;font-size:16px">${esc(title)}</h3><p style="margin:0;color:var(--mute);font-size:14px">${esc(body)}</p><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="pill ghost sm" data-c="0">Cancel</button><button class="pill sm" data-c="1" style="background:#e5383b;box-shadow:none">Delete</button></div></div>`;
@@ -663,8 +659,8 @@ const REV=[{id:'drift',n:'Hue drift',d:'Slow trip around the color wheel',bg:RB,
 {id:'music',n:'Music sync',d:'Reacts to sound from your mic',bg:'linear-gradient(135deg,#f72585,#3a86ff)',ic:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'},
 {id:'screen',n:'Screen ambient',d:'Matches the main color on your screen',bg:'linear-gradient(135deg,#06d6a0,#3a86ff,#8338ec)',ic:'<path d="M3 5h18v12H3zM8 21h8"/>'}];
 const L=()=>{const l=P().lighting;if(!l.custom)l.custom=[];return l};
-function fxUI(){$('#fx').innerHTML=FX.map(([n,ic,bg,mv],i)=>`<button data-m="${i+1}" class="${L().mode===i+1&&!L().rev?'on':''}" title="${n}"><div class="pv ${mv?'mv':''}" style="background:${bg};background-size:${mv?'200% 100%':''}">${S}${ic}</svg></div><span>${n}</span></button>`).join('');
-  $('#rev').innerHTML=REV.map(r=>`<button data-r="${r.id}" class="${L().rev===r.id?'on':''}" title="${r.d}"><div class="pv ${r.mv?'mv':''}" style="background:${r.bg};background-size:${r.mv?'200% 100%':''}">${S}${r.ic}</svg></div><span>${r.n}</span></button>`).join('');
+function fxUI(){$('#fx').innerHTML=FX.map(([n,ic,bg,mv],i)=>`<button data-m="${i+1}" class="${L().mode===i+1&&!L().rev?'on':''}" title="${n}">${S}${ic}</svg><span>${n}</span></button>`).join('');
+  $('#rev').innerHTML=REV.map(r=>`<button data-r="${r.id}" class="${L().rev===r.id?'on':''}" title="${r.d}">${S}${r.ic}</svg><span>${r.n}</span></button>`).join('');
   $('#fxName').textContent=L().rev?REV.find(r=>r.id===L().rev)?.n:FX[L().mode-1][0]}
 $('#fx').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;stopRev();L().mode=+b.dataset.m;L().rev=null;save();fxUI();Dev.light()};
 $('#lOn').onchange=e=>{L().on=e.target.checked;save();Dev.light()};
@@ -781,11 +777,10 @@ $('#adv').onclick=e=>{const b=e.target.closest('[data-t]');if(b){aType=b.dataset
 $('#aList').onclick=e=>{const b=e.target.closest('[data-x]');if(b){P().advanced.splice(+b.dataset.x,1);save();advForm();advList()}};
 
 /* ================= SETTINGS ================= */
-function setUI(){const s=P().settings;$('#lv').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n===s.response?'on':''}">${n}<small>${['fastest','fast','normal','safe','safest'][n-1]}</small></button>`).join('');$('#sWin').checked=s.winLock;$('#sMac').checked=s.mac;$('#sSwap').checked=s.swap;$('#sKey').value=DB.key||''}
+function setUI(){const s=P().settings;$('#lv').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n===s.response?'on':''}">${n}<small>${['fastest','fast','normal','safe','safest'][n-1]}</small></button>`).join('');$('#sWin').checked=s.winLock;$('#sMac').checked=s.mac;$('#sSwap').checked=s.swap;$('#sCloud').checked=DB.cloud!==false;$('#sState').textContent=DB.cloud!==false?'On':'Off';$('#sState').className='sync'+(DB.cloud!==false?' ok':'')}
 $('#lv').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;P().settings.response=+b.dataset.n;save();setUI();Dev.setting('response',+b.dataset.n)};
 [['sWin','winLock'],['sMac','mac'],['sSwap','swap']].forEach(([id,k])=>$('#'+id).onchange=e=>{P().settings[k]=e.target.checked;save();Dev.setting(k,e.target.checked)});
-$('#sSave').onclick=async()=>{DB.key=$('#sKey').value.trim();save(false);if(!DB.key){setSync('Local');return}for(const p of DB.profiles)if(p.name!=='Default')await cloudPut(p);toast('Synced to GitHub')};
-$('#sPull').onclick=cloudPull;
+$('#sCloud').onchange=async e=>{DB.cloud=e.target.checked;save(false);setUI();if(!cloudOn()){setSync('Local');toast('Cloud off · saving in this browser');return}toast('Cloud on');for(const p of DB.profiles)if(p.name!=='Default')await cloudPut(p);cloudPull()};
 $('#cExp').onclick=()=>download(new Blob([JSON.stringify(P(),null,2)],{type:'application/json'}),P().name.replace(/\W+/g,'_')+'.json');
 $('#cImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!p.lighting||!p.keymap)throw 0;p.name=uniq(String(p.name||'Imported').replace(/[^\w\- ]/g,'').slice(0,40)||'Imported');DB.profiles.push(Object.assign(blank(p.name),p));DB.cur=p.name;save();renderAll();applyAll();toast('Profile imported')}catch(err){toast('Not a profile file')}e.target.value=''};
 $('#fwChk').onclick=async()=>{const b=$('#fwChk');b.disabled=true;b.textContent='Checking…';$('#fwBox').innerHTML='<div class="fwp">Looking for new firmware for GS3101T-PRO…<div class="bar"><i id="fwBar"></i></div></div>';
@@ -975,7 +970,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)}
 function renderAll(){renderProfiles();paintKeys();keysUI();fxUI();lvlUI();colorUI();knobUI();$('#lOn').checked=L().on;mSel=0;macroUI();advUI();setUI()}
 buildKb();clock();setInterval(clock,20000);renderAll();{const h=location.hash.slice(1);go(PAGES.some(p=>p[0]===h)?h:'keys')}
 playIcon();tRender();stripUI();fillAll();requestAnimationFrame(frame);requestAnimationFrame(tTick);
-if(DB.key)cloudPull();loadDefault().then(()=>{if(P().name==='Default')renderAll()});
+cloudPull();loadDefault().then(()=>{if(P().name==='Default')renderAll()});
 }
 </script>
 </body>

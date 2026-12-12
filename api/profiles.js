@@ -1,6 +1,6 @@
 // Rev71 Driver cloud sync: stores profiles as JSON files in this GitHub repo (profiles/<name>.json).
-// Vercel env vars: GITHUB_TOKEN (fine-grained, Contents: read/write on this repo), GITHUB_REPO (owner/repo),
-// optional GITHUB_BRANCH (default main), SYNC_KEY (password the site sends in x-sync-key).
+// Only GITHUB_TOKEN must be set in Vercel (fine-grained, Contents: read/write on this repo).
+// GITHUB_REPO, GITHUB_BRANCH and SYNC_KEY have defaults below and can be overridden in Vercel.
 // GET  /api/profiles            -> { names: [...] }      (needs key)
 // GET  /api/profiles?name=X     -> profile JSON          (Default is public, others need key)
 // PUT  /api/profiles?name=X     -> save                  (needs key, Default is read-only)
@@ -9,8 +9,8 @@
 const DIR = 'profiles';
 
 export default async function handler(req, res) {
-  const { GITHUB_TOKEN: T, GITHUB_REPO: R, GITHUB_BRANCH: B = 'main', SYNC_KEY: K } = process.env;
-  if (!T || !R) return res.status(500).send('Server not set up: add GITHUB_TOKEN and GITHUB_REPO');
+  const { GITHUB_TOKEN: T, GITHUB_REPO: R = 'ItsIsmailRobin/rev71-studio', GITHUB_BRANCH: B = 'main', SYNC_KEY: K = 'rev71-UN4T1d122Vr4KLfFLQpvODO7' } = process.env;
+  if (!T) return res.status(500).send('Server not set up: add GITHUB_TOKEN in Vercel');
 
   const name = String(req.query.name || '').replace(/[^\w\- ]/g, '').trim().slice(0, 40);
   const authed = K && req.headers['x-sync-key'] === K;
