@@ -124,6 +124,8 @@ body.off .need{opacity:.42;filter:grayscale(1);pointer-events:none;user-select:n
 .k:hover{border-color:#ffc49a}
 .k.sel{border-color:var(--or);background:var(--wash);color:var(--or);box-shadow:0 0 0 2px #ff6a0a33}
 .k.map{color:var(--or)}
+.k.fnd{color:#b0560f;background:linear-gradient(#fffaf5,#fff1e4);font-size:clamp(8px,.68vw,11px)}
+.k.lk{color:#c9bcb1;background:#faf6f2;cursor:not-allowed}
 .k.map::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--or)}
 .k.down{background:#ffe8d6}
 .scr{position:absolute;border-radius:10px;background:#111;padding:4px;box-shadow:0 2px 0 #2a2a2a,inset 0 0 0 1px #000}
@@ -135,7 +137,7 @@ body.off .need{opacity:.42;filter:grayscale(1);pointer-events:none;user-select:n
 .scr .bt::after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:70%;background:#9fd;border-radius:1px}
 .knob{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5a5a,#1a1a1a 60%);box-shadow:0 2px 0 #2a2a2a,inset 0 0 0 3px #2b2b2b}
 .knob::after{content:"";position:absolute;inset:18%;border-radius:50%;background:repeating-conic-gradient(#3a3a3a 0 6deg,#222 6deg 12deg);opacity:.8}
-.kn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
+.kn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
 @media(max-width:980px){.kn{grid-template-columns:auto minmax(0,1fr)}.knopt{grid-column:1/-1}}
 .knv{width:92px;height:92px;border-radius:50%;position:relative;flex:none;background:repeating-conic-gradient(#3a3a3e 0 3deg,#18181b 3deg 6deg);box-shadow:0 14px 22px -10px rgba(40,20,5,.55),inset 0 0 0 2px #0d0d0f,inset 0 0 0 5px #2a2a2e;transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
 .knv::before{content:"";position:absolute;inset:15%;border-radius:50%;background:conic-gradient(from 210deg,#8d8d93,#f1f1f4,#9b9ba1,#dcdce1,#7e7e84,#cfcfd4,#8d8d93);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -4px 7px rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.45)}
@@ -149,6 +151,7 @@ body.off .need{opacity:.42;filter:grayscale(1);pointer-events:none;user-select:n
 .kns button small svg{width:13px;height:13px}
 .kns button b{font-size:14px}
 .kns button:hover{border-color:#ffc49a}
+.kns button:disabled{cursor:default;background:var(--soft)}.kns button:disabled:hover{border-color:var(--line)}
 .kns button.on{border-color:var(--or);background:var(--wash)}.kns button.on b{color:var(--or)}
 .kbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
 </style>
@@ -213,9 +216,7 @@ input[type=range].dark::-moz-range-track{background:#2a2a2e}
   <section class="pane on" id="p-keys"><div class="card box need" style="margin-bottom:16px">
     <div class="kn">
       <div class="knv" id="knv"><i></i></div>
-      <div class="kninfo"><h3>Knob</h3><p>Pick turn left, press or turn right, then choose a function below.</p><div class="kns" id="kns"></div></div>
-      <div class="knopt"><div class="lab" style="margin-top:0">Knob mode</div><div class="seg" id="knMode"><button data-m="volume">Volume</button><button data-m="light">Lights</button><button data-m="scroll">Scroll</button><button data-m="custom">Custom</button></div>
-        <label class="tg" style="margin-top:12px">LED under knob <input type="checkbox" id="knLed"></label></div>
+      <div class="kninfo"><h3>Knob</h3><p>Pressing the knob is the Mute key on the map, and you can change it. Turning is set in the keyboard to volume.</p><div class="kns" id="kns"></div></div>
     </div>
   </div><div class="card box need">
     <div class="row" style="margin-bottom:12px"><input type="text" id="kq" placeholder="Search a function…" style="max-width:320px"><button class="pill ghost sm" id="kReset">Reset key</button><button class="pill ghost sm" id="kResetAll">Reset all</button></div>
@@ -578,14 +579,23 @@ const CODE={'`':'Backquote','-':'Minus','=':'Equal','[':'BracketLeft',']':'Brack
 const U=20.5,V=6,G=.09;let layer=0,sel=null;
 function keyCode(k,i){if(/^F\d+$/.test(k.l))return k.l;if(/^[A-Z]$/.test(k.l))return 'Key'+k.l;if(/^\d$/.test(k.l))return k.x>=16?'Numpad'+k.l:'Digit'+k.l;if(k.l==='Shift')return k.x<1?'ShiftLeft':'ShiftRight';if(k.l==='Ctrl')return k.x<1?'ControlLeft':'ControlRight';if(k.l==='Alt')return 'AltLeft';if(k.l==='Win')return 'MetaLeft';return CODE[k.l]||''}
 K.forEach((k,i)=>{k.id='k'+i;k.code=keyCode(k,i)});
+// Fn layer defaults, read from the official GANSS driver (same order as K)
+const FNL=['',...Array(12).fill('#'),'Scroll','Calculator','','','',
+ '','','','','','','','','Effect next','Effect back','Light color','Custom light 1','Custom light 2','','Ins','','','','',
+ 'Driver on/off','BT 1','BT 2','BT 3','BT 4','BT 5','','','','','USB mode','','','','Home','','','','',
+ 'Swap Ctrl/Caps','Win mode','Mac mode','','','Wireless reconnect','Driver on','','','','','','','End','','','',
+ '','','','','','','Power saving','APM count','Screen left','Screen right','','Screen OK','Brightness +','LOGO light','','','','',
+ '','Lock Win','','Factory reset','','','Speed −','Brightness −','Speed +','',''];
+const FN={};K.forEach((k,i)=>{const v=FNL[i];if(v&&v!=='#')FN[k.id]=v});
+const LOCKED=id=>FNL[K.findIndex(k=>k.id===id)]==='#';
 function buildKb(){
   const pos=(x,y,w,h)=>`left:${(x+G/2)/U*100}%;top:${(y+G/2)/V*100}%;width:${(w-G)/U*100}%;height:${(h-G)/V*100}%`;
   $('#kb').innerHTML=K.map(k=>`<button class="k" data-id="${k.id}" style="${pos(k.x,k.y,k.w,k.h)}"></button>`).join('');
   K.forEach(k=>k.el=$(`[data-id="${k.id}"]`));paintKeys();
 }
-function paintKeys(){const m=P().keymap[layer]||{};K.forEach(k=>{const v=m[k.id];k.el.textContent=v||(layer?'':k.l);k.el.classList.toggle('map',!!v);k.el.classList.toggle('sel',sel===k.id)});
-  const s=K.find(k=>k.id===sel),kn=KN&&KN.findIndex(x=>x[0]===sel);$('#kbInfo').textContent=s?`Selected: ${s.l}${m[s.id]?' → '+m[s.id]:''} · ${layer?'Fn layer':'Normal'}`:kn>=0?`Selected: Knob · ${KN[kn][1]} → ${knobVal(kn)}`:'Selected: none';if(typeof knobUI==='function'&&$('#kns'))knobUI()}
-$('#kb').onclick=e=>{const b=e.target.closest('.k');if(!b)return;sel=b.dataset.id;paintKeys();if(page==='adv')advForm()};
+function paintKeys(){const m=P().keymap[layer]||{};K.forEach(k=>{const v=m[k.id],d=layer?FN[k.id]:null,lk=layer&&LOCKED(k.id);k.el.textContent=v||d||k.l;k.el.title=v||d||k.l;k.el.classList.toggle('map',!!v);k.el.classList.toggle('fnd',!v&&!!d);k.el.classList.toggle('lk',!!lk);k.el.classList.toggle('sel',sel===k.id)});
+  const s=K.find(k=>k.id===sel),kn=-1;$('#kbInfo').textContent=s?`Selected: ${s.l}${m[s.id]?' → '+m[s.id]:''} · ${layer?'Fn layer':'Normal'}`:kn>=0?`Selected: Knob · ${KN[kn][1]} → ${knobVal(kn)}`:'Selected: none';if(typeof knobUI==='function'&&$('#kns'))knobUI()}
+$('#kb').onclick=e=>{const b=e.target.closest('.k');if(!b)return;if(layer===1&&LOCKED(b.dataset.id))return toast('F1–F12 are fixed on the Fn layer');sel=b.dataset.id;paintKeys();if(page==='adv')advForm()};
 $('#layer').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;layer=+b.dataset.l;$$('#layer button').forEach(x=>x.classList.toggle('on',x===b));paintKeys()};
 const clock=()=>{};
 
@@ -603,16 +613,14 @@ function keysUI(){KG.Macros=P().macros.map(m=>'Macro: '+m.name);
   $('#kchips').innerHTML=list.length?list.map(c=>`<button class="chip" data-v="${esc(c)}">${esc(c)}</button>`).join(''):'<span class="note">Nothing here yet. Record one in Macros.</span>'}
 $('#ktabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){kg=b.dataset.g;$('#kq').value='';keysUI()}};
 $('#kq').oninput=keysUI;
-$('#kchips').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(!sel)return toast('Pick a key or a knob slot first');const kn=sel.startsWith('knob'),lay=kn?0:layer;P().keymap[lay][sel]=b.dataset.v;if(kn)KNB().mode='custom';save();paintKeys();Dev.keymap(sel,lay,b.dataset.v);toast('Set to '+b.dataset.v)};
+$('#kchips').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(!sel)return toast('Pick a key or a knob slot first');const lay=layer;if(lay===1&&LOCKED(sel))return toast('This key is fixed on the Fn layer');P().keymap[lay][sel]=b.dataset.v;save();paintKeys();Dev.keymap(sel,lay,b.dataset.v);toast('Set to '+b.dataset.v)};
 const KN=[['knobL','Turn left','<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'],['knobP','Press','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>'],['knobR','Turn right','<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>']];
-const KMODE={volume:['Volume −','Mute','Volume +'],light:['Brightness −','Next effect','Brightness +'],scroll:['Scroll up','Middle click','Scroll down']};
-const KNB=()=>P().knob||(P().knob={mode:'volume',led:true});
-const knobVal=i=>P().keymap[0][KN[i][0]]||(KMODE[KNB().mode]||KMODE.volume)[i];
-function knobUI(){const k=KNB();$('#kns').innerHTML=KN.map(([id,n,ic],i)=>`<button data-k="${id}" class="${sel===id?'on':''}"><small>${S}${ic}</svg>${n}</small><b>${esc(knobVal(i))}</b></button>`).join('');
-  $$('#knMode button').forEach(x=>x.classList.toggle('on',x.dataset.m===k.mode));$('#knLed').checked=k.led;const v=$('#knv');v.classList.toggle('led',k.led);v.style.transform=sel==='knobL'?'rotate(-40deg)':sel==='knobR'?'rotate(40deg)':sel==='knobP'?'scale(.94)':''}
-$('#kns').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;paintKeys()};
-$('#knMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;KNB().mode=b.dataset.m;if(b.dataset.m!=='custom')KN.forEach(([id])=>delete P().keymap[0][id]);save();knobUI();Dev.setting('knob',b.dataset.m)};
-$('#knLed').onchange=e=>{KNB().led=e.target.checked;save();knobUI();Dev.setting('knobLed',e.target.checked)};
+const KNB=()=>P().knob||(P().knob={});
+const muteId=()=>K.find(k=>k.l==='Mute').id;
+const knobVal=i=>i===1?((P().keymap[layer]||{})[muteId()]||(layer?FN[muteId()]:'')||'Mute'):i===0?'Volume −':'Volume +';
+function knobUI(){$('#kns').innerHTML=KN.map(([id,n,ic],i)=>`<button data-k="${id}" class="${i===1&&sel===muteId()?'on':''}" ${i===1?'':'disabled title="Set by the keyboard"'}><small>${S}${ic}</svg>${n}${i===1?'':' · fixed'}</small><b>${esc(knobVal(i))}</b></button>`).join('');
+  $('#knv').style.transform=sel===muteId()?'scale(.94)':''}
+$('#kns').onclick=e=>{const b=e.target.closest('[data-k=knobP]');if(!b)return;sel=muteId();paintKeys()};
 $('#kReset').onclick=()=>{if(!sel)return;delete P().keymap[layer][sel];save();paintKeys();Dev.keymap(sel,layer,null)};
 $('#kResetAll').onclick=()=>{P().keymap=[{},{}];save();paintKeys();toast('All keys reset')};
 
