@@ -1,0 +1,25 @@
+{
+  "name": "Default",
+  "updated": 0,
+  "keymap": [
+    {},
+    {}
+  ],
+  "lighting": {
+    "on": true,
+    "mode": 7,
+    "color": "#FF6A0A",
+    "mono": true,
+    "bright": 6,
+    "speed": 4,
+    "rev": null
+  },
+  "macros": [],
+  "advanced": [],
+  "settings": {
+    "response": 2,
+    "winLock": false,
+    "mac": false,
+    "swap": false
+  }
+}
