@@ -1,13 +1,8 @@
-# Rev71
+# Rev71 Screen Studio
 
-- `/` Rev71 Screen Studio: make a looping logo clip for the GS3101T Pro screen.
-- `/driver/` Rev71 Driver: web driver for the GANSS GS3101T-PRO (Chrome or Edge, USB cable).
-- `/api/profiles` cloud sync. Profiles are saved as `profiles/<name>.json` in this repo.
+Make a 10 s looping logo clip for the GANSS GS3101T Pro screen (240x135).
+Change text, color or hue, then download MP4 (1080p) or GIF (240x135).
 
-## Vercel setup (cloud sync)
-Only one thing to add in Vercel → Project → Settings → Environment Variables:
-- `GITHUB_TOKEN`: GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write.
+Runs fully in the browser. Use Chrome or Edge.
 
-Repo, branch and sync key already have defaults in `api/profiles.js` (see `.env.example`). Turn cloud on or off in Driver → Settings → Cloud.
-
-`profiles/Default.json` is the Default profile. Edit it here; the site cannot overwrite it.
+The keyboard driver lives in ItsIsmailRobin/ganss-webdriver.
