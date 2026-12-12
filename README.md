@@ -8,6 +8,6 @@
 Add these Environment Variables in Vercel → Project → Settings:
 - `GITHUB_TOKEN`: fine-grained token, only this repo, Contents: Read and write
 - `GITHUB_REPO`: `ItsIsmailRobin/rev71-studio`
-- `SYNC_KEY`: any password. Paste the same one in Driver → Settings → Cloud sync.
+- `SYNC_KEY`: `rev71-UN4T1d122Vr4KLfFLQpvODO7` (already built into the driver; change both if you want a new one)
 
 `profiles/Default.json` is the Default profile. Edit it here; the site cannot overwrite it.
